@@ -72,6 +72,12 @@ export const api = {
   deleteList(id) {
     return request(`/api/lists/${id}`, { method: "DELETE" });
   },
+  renameList(id, payload) {
+    return request(`/api/lists/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
   addToList(id, articleId) {
     return request(`/api/lists/${id}/articles`, {
       method: "POST",
@@ -88,6 +94,11 @@ export const api = {
     return request(`/api/articles/${articleId}/highlights`, {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  },
+  deleteHighlight(articleId, highlightId) {
+    return request(`/api/articles/${articleId}/highlights/${highlightId}`, {
+      method: "DELETE",
     });
   },
 };

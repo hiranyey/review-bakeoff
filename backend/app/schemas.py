@@ -121,6 +121,10 @@ class ListCreate(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
 
 
+class ListUpdate(BaseModel):
+    name: str
+
+
 class ListSummary(BaseModel):
     id: int
     name: str

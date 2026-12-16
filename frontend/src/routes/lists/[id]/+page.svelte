@@ -13,6 +13,7 @@
   let items = $state([]);
   let library = $state([]);
   let articleId = $state("");
+  let nextName = $state("");
   let error = $state("");
   let loading = $state(true);
   let pageNumber = $state(1);
@@ -30,6 +31,7 @@
       const data = await api.list(id, { page: currentPage, per_page: perPage });
       list = data;
       items = data.items;
+      nextName = data.name;
       const shelf = await api.articles({ per_page: 50 });
       library = shelf.items;
     } catch (err) {
@@ -68,6 +70,18 @@
     }
   }
 
+  async function onRename(event) {
+    event.preventDefault();
+    error = "";
+    try {
+      const updated = await api.renameList(listId, { name: nextName.trim() });
+      list = { ...list, name: updated.name, updated_at: updated.updated_at };
+      nextName = updated.name;
+    } catch (err) {
+      error = err.message;
+    }
+  }
+
   async function onDelete() {
     if (!list || !confirm(`Delete the list “${list.name}”? Articles stay in the library.`)) return;
     error = "";
@@ -90,6 +104,10 @@
   <p class="error">{error || "List not found"}</p>
 {:else}
   <h1>{list.name}</h1>
+  <form class="toolbar" onsubmit={onRename}>
+    <input bind:value={nextName} maxlength="200" aria-label="List name" required />
+    <button class="button" type="submit" disabled={nextName.trim().length === 0}>Rename</button>
+  </form>
   {#if list.description}
     <p class="lede">{list.description}</p>
   {/if}

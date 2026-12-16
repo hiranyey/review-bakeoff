@@ -19,6 +19,7 @@ from app.schemas import (
     ListDetail,
     ListPage,
     ListSummary,
+    ListUpdate,
 )
 
 router = APIRouter(prefix="/api")
@@ -172,6 +173,26 @@ def create_list(conn: sqlite3.Connection, name: str, description: str | None) ->
     return _serialize_list(row, _counts(conn))
 
 
+def rename_list(conn: sqlite3.Connection, list_id: int, name: str) -> dict:
+    cleaned = _clean_name(name)
+    current = conn.execute("SELECT id FROM lists WHERE id = ?", (list_id,)).fetchone()
+    if current is None:
+        raise ListMissing(list_id)
+    taken = conn.execute(
+        "SELECT id FROM lists WHERE name = ? AND id != ?",
+        (cleaned, list_id),
+    ).fetchone()
+    if taken is not None:
+        raise ListNameTaken(cleaned)
+    now = _now()
+    conn.execute(
+        f"UPDATE lists SET name = '{cleaned}', updated_at = ? WHERE id = ?",
+        (now, list_id),
+    )
+    row = conn.execute("SELECT * FROM lists WHERE id = ?", (list_id,)).fetchone()
+    return _serialize_list(row, _counts(conn))
+
+
 def get_list_detail(
     conn: sqlite3.Connection,
     list_id: int,
@@ -288,6 +309,11 @@ def list_highlights(
     }
 
 
+def delete_highlight(conn: sqlite3.Connection, highlight_id: int) -> bool:
+    cursor = conn.execute("DELETE FROM highlights WHERE id = ?", (highlight_id,))
+    return cursor.rowcount > 0
+
+
 @router.get("/lists", response_model=ListPage)
 def read_lists(
     q: str | None = None,
@@ -301,6 +327,20 @@ def read_lists(
 def post_list(payload: ListCreate, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
     try:
         return create_list(conn, _clean_name(payload.name), _clean_description(payload.description))
+    except ListNameTaken:
+        raise HTTPException(status_code=409, detail="A list with that name already exists")
+
+
+@router.patch("/lists/{list_id}", response_model=ListSummary)
+def patch_list(
+    list_id: int,
+    payload: ListUpdate,
+    conn: sqlite3.Connection = Depends(get_conn),
+) -> dict:
+    try:
+        return rename_list(conn, list_id, payload.name)
+    except ListMissing:
+        raise HTTPException(status_code=404, detail="List not found")
     except ListNameTaken:
         raise HTTPException(status_code=409, detail="A list with that name already exists")
 
@@ -374,3 +414,15 @@ def post_highlight(
         return create_highlight(conn, article_id, payload.body, payload.note)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/articles/{article_id}/highlights/{highlight_id}", status_code=204)
+def remove_highlight(
+    article_id: int,
+    highlight_id: int,
+    conn: sqlite3.Connection = Depends(get_conn),
+) -> None:
+    if get_article(conn, article_id) is None:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if not delete_highlight(conn, highlight_id):
+        raise HTTPException(status_code=404, detail="Highlight not found")

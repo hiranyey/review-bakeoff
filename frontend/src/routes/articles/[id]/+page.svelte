@@ -97,6 +97,16 @@
     }
   }
 
+  async function onDeleteHighlight(id) {
+    highlightError = "";
+    try {
+      await api.deleteHighlight(articleId, id);
+    } catch (err) {
+      highlightError = err.message;
+    }
+    highlights = highlights.filter((highlight) => highlight.id !== id);
+  }
+
   async function onDelete() {
     if (!confirm("Remove this article from Folio?")) return;
     error = "";
@@ -181,6 +191,9 @@
       {#if highlight.note}
         <p class="muted">{highlight.note}</p>
       {/if}
+      <button class="button danger" type="button" onclick={() => onDeleteHighlight(highlight.id)}>
+        Delete
+      </button>
     {/each}
     <form class="stack panel" onsubmit={onHighlight}>
       {#if highlightError}
