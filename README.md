@@ -1,6 +1,6 @@
 # Folio
 
-Folio is a small personal reading list. Save an article, tag it, and mark it as you go.
+Folio is a small personal reading list. Save an article, tag it, and mark it as you go. Articles can be grouped into reading lists, and you can keep highlights on an article.
 
 ## Backend
 

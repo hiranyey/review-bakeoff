@@ -55,4 +55,39 @@ export const api = {
   stats() {
     return request("/api/stats");
   },
+  lists(params) {
+    return request("/api/lists" + toQuery(params));
+  },
+  list(id, params) {
+    return request(`/api/lists/${id}` + toQuery(params));
+  },
+  async createList(payload) {
+    const response = await fetch("/api/lists", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return response.json();
+  },
+  deleteList(id) {
+    return request(`/api/lists/${id}`, { method: "DELETE" });
+  },
+  addToList(id, articleId) {
+    return request(`/api/lists/${id}/articles`, {
+      method: "POST",
+      body: JSON.stringify({ article_id: articleId }),
+    });
+  },
+  removeFromList(id, articleId) {
+    return request(`/api/lists/${id}/articles/${articleId}`, { method: "DELETE" });
+  },
+  highlights(articleId, params) {
+    return request(`/api/articles/${articleId}/highlights` + toQuery(params));
+  },
+  addHighlight(articleId, payload) {
+    return request(`/api/articles/${articleId}/highlights`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

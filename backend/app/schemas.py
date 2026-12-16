@@ -114,3 +114,63 @@ class StatsOut(BaseModel):
 
 class TagList(BaseModel):
     tags: list[str]
+
+
+class ListCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+
+
+class ListSummary(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    created_at: str
+    updated_at: str
+    article_count: int
+    read_count: int
+
+
+class ListPage(BaseModel):
+    items: list[ListSummary]
+
+
+class ListItemOut(BaseModel):
+    article_id: int
+    title: str
+    url: str
+    status: Status
+    summary: str | None
+    rating: int | None
+    position: int
+
+
+class ListDetail(ListSummary):
+    items: list[ListItemOut]
+    page: int
+    per_page: int
+    item_total: int
+
+
+class ListArticleCreate(BaseModel):
+    article_id: int
+
+
+class HighlightCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class HighlightOut(BaseModel):
+    id: int
+    article_id: int
+    body: str
+    note: str | None
+    created_at: str
+
+
+class HighlightPage(BaseModel):
+    items: list[HighlightOut]
+    page: int
+    per_page: int
+    total: int

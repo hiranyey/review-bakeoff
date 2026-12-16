@@ -313,3 +313,28 @@ textarea {
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+.stars {
+  display: inline-flex;
+  gap: 0.12rem;
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+.star {
+  display: inline-flex;
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.split {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
