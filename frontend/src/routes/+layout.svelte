@@ -9,6 +9,7 @@
     <a class="brand" href="/">Folio</a>
     <nav>
       <a href="/">Reading</a>
+      <a href="/lists">Lists</a>
       <a href="/stats">Stats</a>
       <a href="/new">Save article</a>
     </nav>

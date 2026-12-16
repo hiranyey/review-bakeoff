@@ -14,6 +14,15 @@
   let error = $state("");
   let loading = $state(true);
   let saving = $state(false);
+  let highlights = $state([]);
+  let quote = $state("");
+  let annotation = $state("");
+  let highlightError = $state("");
+  let savingHighlight = $state(false);
+
+  function quoteHtml(body) {
+    return (body || "").replaceAll("\n", "<br>");
+  }
 
   let articleId = $derived(Number($page.params.id));
 
@@ -32,6 +41,8 @@
     error = "";
     try {
       fill(await api.article(id));
+      const saved = await api.highlights(id);
+      highlights = saved.items;
     } catch (err) {
       article = null;
       error = err.message;
@@ -64,6 +75,36 @@
     } finally {
       saving = false;
     }
+  }
+
+  async function onHighlight(event) {
+    event.preventDefault();
+    highlightError = "";
+    savingHighlight = true;
+    try {
+      await api.addHighlight(articleId, {
+        body: quote.trim(),
+        note: annotation.trim() || null,
+      });
+      quote = "";
+      annotation = "";
+      const saved = await api.highlights(articleId);
+      highlights = saved.items;
+    } catch (err) {
+      highlightError = err.message;
+    } finally {
+      savingHighlight = false;
+    }
+  }
+
+  async function onDeleteHighlight(id) {
+    highlightError = "";
+    try {
+      await api.deleteHighlight(articleId, id);
+    } catch (err) {
+      highlightError = err.message;
+    }
+    highlights = highlights.filter((highlight) => highlight.id !== id);
   }
 
   async function onDelete() {
@@ -139,4 +180,38 @@
       <a class="button secondary" href={article.url} target="_blank" rel="noreferrer">Open link</a>
     </div>
   </form>
+
+  <section>
+    <h2>Highlights</h2>
+    {#if highlights.length === 0}
+      <p class="muted">Passages you want to keep show up here.</p>
+    {/if}
+    {#each highlights as highlight (highlight.id)}
+      <blockquote class="card quote">{@html quoteHtml(highlight.body)}</blockquote>
+      {#if highlight.note}
+        <p class="muted">{highlight.note}</p>
+      {/if}
+      <button class="button danger" type="button" onclick={() => onDeleteHighlight(highlight.id)}>
+        Delete
+      </button>
+    {/each}
+    <form class="stack panel" onsubmit={onHighlight}>
+      {#if highlightError}
+        <p class="error">{highlightError}</p>
+      {/if}
+      <label>
+        Passage
+        <textarea bind:value={quote} maxlength="4000"></textarea>
+      </label>
+      <label>
+        Note
+        <input bind:value={annotation} maxlength="1000" placeholder="Optional" />
+      </label>
+      <div class="actions">
+        <button class="button" type="submit" disabled={savingHighlight || quote.trim().length === 0}>
+          {savingHighlight ? "Saving…" : "Save highlight"}
+        </button>
+      </div>
+    </form>
+  </section>
 {/if}
