@@ -31,6 +31,9 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
-          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ inputs.pr_number }}"
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ inputs.pr_number }}
+
+            This is a fresh review of that pull request's current head commit. Do the review and post the findings even though claude[bot] has already submitted a review and inline comments on this pull request. Do not stop because of those existing comments. Review the current head, then post inline comments for the issues you find there.
           claude_args: '--allowedTools "Bash(gh issue view:*), Bash(gh search:*), Bash(gh issue list:*), Bash(gh pr comment:*), Bash(gh pr diff:*), Bash(gh pr view:*), Bash(gh pr list:*), mcp__github_inline_comment__create_inline_comment"'
           show_full_output: "true"
