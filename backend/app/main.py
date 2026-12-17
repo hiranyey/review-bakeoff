@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import connect, get_conn, init_db
+from app.reading import router as reading_router
 from app.repository import (
     DuplicateArticle,
     create_article,
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.include_router(reading_router)
 
     @app.get("/api/health")
     def health() -> dict:
